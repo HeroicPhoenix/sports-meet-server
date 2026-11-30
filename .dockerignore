@@ -10,3 +10,21 @@ dist
 *.log
 docs
 tests
+
+# Credentials and diagnostic exports must never enter the image build context.
+**/.env
+**/.env.*
+**/.envrc
+**/.credentials
+**/.secrets
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/id_rsa
+**/id_ed25519
+**/*.dump
+**/*.sql.gz
+**/*.hprof

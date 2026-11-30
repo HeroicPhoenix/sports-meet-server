@@ -2,9 +2,7 @@
 # =========================
 # Build stage
 # =========================
-ARG MAVEN_IMAGE=maven:3.9.9-eclipse-temurin-21
-ARG JRE_IMAGE=eclipse-temurin:21-jre
-FROM ${MAVEN_IMAGE} AS builder
+FROM crpi-v2fmzydhnzmlpzjc.cn-shanghai.personal.cr.aliyuncs.com/machenkai/maven:3.9.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
@@ -37,7 +35,7 @@ RUN mvn -q -B -s /root/.m2/settings.xml clean package -DskipTests
 # =========================
 # Runtime stage
 # =========================
-FROM ${JRE_IMAGE}
+FROM crpi-v2fmzydhnzmlpzjc.cn-shanghai.personal.cr.aliyuncs.com/machenkai/eclipse-temurin:21-jre
 
 WORKDIR /opt/sports-meet-server
 
