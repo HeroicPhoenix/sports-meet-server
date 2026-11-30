@@ -1,0 +1,12 @@
+.git
+.idea
+.local
+.env
+.env.*
+node_modules
+target
+dist
+*.tsbuildinfo
+*.log
+docs
+tests

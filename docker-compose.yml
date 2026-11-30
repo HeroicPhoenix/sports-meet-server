@@ -1,0 +1,53 @@
+services:
+  sports-meet-server:
+    image: ${SERVER_IMAGE:-sports-meet-server:latest}
+    container_name: sports-meet-server
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+      PORT: "8080"
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx768m}
+      # 沿用项目现有 DB_URL / DB_USER / DB_PASSWORD 配置。
+      DB_URL: "jdbc:mysql://${MYSQL_HOST:?请设置 MYSQL_HOST}:${MYSQL_PORT:-3306}/${MYSQL_DB:-sports_meet}?createDatabaseIfNotExist=true&characterEncoding=UTF-8&connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false"
+      DB_USER: ${MYSQL_USERNAME:-root}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 中设置 MYSQL_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST:?请设置 REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?请在 .env 中设置初始 ADMIN_PASSWORD}
+      # 允许任意浏览器来源，适配 NAS 内网地址和 FRP 外网域名。
+      ALLOWED_ORIGINS: "*"
+      # JWT 签名密钥只传给后端，与游戏种子密钥分开。
+      SPORTS_JWT_SECRET: ${SPORTS_JWT_SECRET:?请设置至少32字节的随机JWT签名密钥}
+      SPORTS_JWT_EXPIRE_SECONDS: ${SPORTS_JWT_EXPIRE_SECONDS:-7200}
+      SEED_ENCRYPTION_KEY: ${SEED_ENCRYPTION_KEY:?请通过环境变量传入原密钥或新生成的 Base64 密钥}
+    ports:
+      - "${SERVER_PORT:-12085}:8080"
+    networks:
+      - sports-meet-net
+
+  sports-meet-front:
+    image: ${FRONT_IMAGE:-sports-meet-front:latest}
+    container_name: sports-meet-front
+    restart: always
+    depends_on:
+      - sports-meet-server
+    environment:
+      TZ: Asia/Shanghai
+      GATEWAY_UPSTREAM: ${GATEWAY_UPSTREAM:-http://sports-meet-server:8080}
+      CLIENT_MAX_BODY_SIZE: 2m
+      ICP_FOOTER_VISIBLE: ${ICP_FOOTER_VISIBLE:-true}
+      ICP_TEXT: "${ICP_TEXT:-}"
+      ICP_URL: ${ICP_URL:-https://beian.miit.gov.cn/}
+      # 公安备案独立显示；填写本网站实际备案号，留空隐藏文字及警徽。
+      PSB_FOOTER_VISIBLE: "${PSB_FOOTER_VISIBLE:-true}"
+      PSB_TEXT: "${PSB_TEXT:-}"
+      PSB_URL: "${PSB_URL:-https://beian.mps.gov.cn/#/query/webSearch}"
+    ports:
+      - "${FRONT_PORT:-12086}:80"
+    networks:
+      - sports-meet-net
+
+networks:
+  sports-meet-net:
+    driver: bridge

@@ -1,0 +1,30 @@
+target/
+node_modules/
+dist/
+.local/
+.env
+.env.*
+!.env.example
+.idea/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Private credentials and local diagnostic exports
+.envrc
+.credentials/
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+*.sql.gz
+*.dump
+*.hprof
+
+# Raw client metadata is private reference material, not runtime assets.
+Hunao_Sports_Festival_4.26.2/08_原始资料/

@@ -1,0 +1,60 @@
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/sports_meet?createDatabaseIfNotExist=true&characterEncoding=UTF-8&connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 1
+      min-idle: 1
+      max-active: 12
+      max-wait: 30000
+      # JDBC Connection.TRANSACTION_READ_COMMITTED = 2
+      default-transaction-isolation: 2
+      validation-query: SELECT 1
+      validation-query-timeout: 3
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      stat-view-servlet:
+        enabled: false
+      web-stat-filter:
+        enabled: false
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  flyway:
+    clean-disabled: true
+    # 兼容完整导入 docs/INIT.sql（包含初始化数据）的数据库。
+    baseline-on-migrate: true
+    baseline-version: 10
+  jackson:
+    serialization:
+      order-map-entries-by-keys: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  # 默认允许任意来源，适配 NAS / FRP；身份认证仍由 WebSocket 会话执行。
+  allowed-origins: "${ALLOWED_ORIGINS:*}"
+  jwt:
+    secret: ${SPORTS_JWT_SECRET:}
+    expire-seconds: ${SPORTS_JWT_EXPIRE_SECONDS:7200}
+  admin-password: ${ADMIN_PASSWORD:}
+  # 必填：环境变量中的 Base64 编码 32 字节 AES 密钥；不读写密钥文件。
+  seed-encryption-key: ${SEED_ENCRYPTION_KEY:}
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    io.lettuce: WARN
+debug: false
